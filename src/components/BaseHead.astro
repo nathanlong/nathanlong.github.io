@@ -5,6 +5,8 @@ import '@/styles/global.css';
 import '@/styles/dayparts.css';
 import { SITE_CARD, SITE_TITLE } from '@/consts';
 import SiteState from '@components/SiteState.astro';
+// Same hashed file global.css points at, so the preload is reused, not refetched
+import bodyFont from '@/assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2?url';
 
 interface Props {
   /** Page name, shown as "Title - Site". Omit on the homepage. */
@@ -30,6 +32,7 @@ const socialImageAlt = socialImage
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="color-scheme" content="light dark" />
 <SiteState />
+<link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
 <link rel="icon" href="/favicon.ico" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />

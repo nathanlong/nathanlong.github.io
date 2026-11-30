@@ -190,8 +190,8 @@ function cacheKey(options: CardOptions) {
     'src/lib/og.ts',
     'src/styles/dayparts.css',
     'src/assets/images/avatar-base.png',
-    'src/assets/fonts/Inter-SemiBold.ttf',
-    'src/assets/fonts/InterDisplay-Black.ttf',
+    'src/assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf',
+    'src/assets/fonts/AtkinsonHyperlegibleNext-ExtraBold.ttf',
   ].map(asset);
   if (options.image) files.push(options.image);
   if (options.hat) files.push(options.hat);
@@ -229,19 +229,26 @@ const img = (src: string, style: Record<string, unknown>): Node => ({
   props: { src, style },
 });
 
-// Inter stands in for the site's system-ui stack (San Francisco on Apple
-// devices can't be bundled). Satori needs static, non-variable font files.
+// The site's own typeface. Satori can't read WOFF2, so these two weights are
+// kept as TTFs (decompressed from the site's WOFF2 files with
+// `woff2_decompress`). The family tops out at ExtraBold, so it's registered
+// as 900 too, matching how browsers render the site's `font-weight: 900`.
+const FONT = 'Atkinson Hyperlegible Next';
 let fonts: { name: string; data: Buffer; weight: 600 | 900 }[] | undefined;
 const getFonts = () =>
   (fonts ??= [
     {
-      name: 'Inter',
-      data: fs.readFileSync(asset('src/assets/fonts/Inter-SemiBold.ttf')),
+      name: FONT,
+      data: fs.readFileSync(
+        asset('src/assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf'),
+      ),
       weight: 600,
     },
     {
-      name: 'Inter',
-      data: fs.readFileSync(asset('src/assets/fonts/InterDisplay-Black.ttf')),
+      name: FONT,
+      data: fs.readFileSync(
+        asset('src/assets/fonts/AtkinsonHyperlegibleNext-ExtraBold.ttf'),
+      ),
       weight: 900,
     },
   ]);
@@ -369,7 +376,7 @@ function typeCard(
       width: '100%',
       height: '100%',
       position: 'relative',
-      fontFamily: 'Inter',
+      fontFamily: FONT,
       backgroundColor: palette.surface,
       overflow: 'hidden',
     },
@@ -456,7 +463,7 @@ function profileCard(
       width: '100%',
       height: '100%',
       position: 'relative',
-      fontFamily: 'Inter',
+      fontFamily: FONT,
       backgroundColor: palette.surface,
       overflow: 'hidden',
     },
