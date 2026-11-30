@@ -3,6 +3,7 @@ import GithubIcon from '@components/icons/github.svg';
 import CodepenIcon from '@components/icons/codepen.svg';
 import LinkedinIcon from '@components/icons/linkedin.svg';
 import RssIcon from '@components/icons/rss.svg';
+import NewsletterRssIcon from '@components/icons/stacked-email.svg';
 const today = new Date();
 ---
 
@@ -37,8 +38,13 @@ const today = new Date();
         </a>
       </li>
       <li>
-        <a href="/rss.xml" aria-label="RSS feed">
+        <a href="/rss.xml" aria-label="Blog RSS feed">
           <RssIcon class="footer__icon" aria-hidden="true" />
+        </a>
+      </li>
+      <li>
+        <a href="/newsletter/rss.xml" aria-label="Newsletter RSS feed">
+          <NewsletterRssIcon class="footer__icon" aria-hidden="true" />
         </a>
       </li>
     </ul>

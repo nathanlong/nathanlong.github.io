@@ -36,7 +36,7 @@ const tags = [...new Set(posts.map((post) => post.data.tags).flat())].sort();
     <main class="grid-layout flow flow-2">
       <section class="flow">
         <h1>Blog</h1>
-        <p class="flow-1/2">Sometimes I write about things like...</p>
+        <p class="flow-1/2">Sometimes I write about things like:</p>
       </section>
       <section class="post-tags flow-0">
         {tags.map((tag) => (

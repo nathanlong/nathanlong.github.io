@@ -37,6 +37,9 @@ const Heading = `h${level}` as const;
   /* Same size at every heading level */
   .list-item__title {
     font-size: 1.2em;
+    color: var(--text-strong);
+    line-height: 1;
+    margin: 0;
   }
 
   .list-item__description {
@@ -67,6 +70,11 @@ const Heading = `h${level}` as const;
     align-items: baseline;
     font-family: var(--font-mono);
     font-size: 0.7em;
+  }
+
+  /* Sized by the meta row, so it matches the links beside it */
+  .list-item__date {
+    color: var(--text-muted);
   }
 </style>
 

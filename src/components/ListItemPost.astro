@@ -16,12 +16,9 @@ const link = href ?? `/${section}/${id}/`;
 const Heading = `h${level}` as const;
 ---
 
-<style is:global>
-  .list-item__post * {
-    text-decoration: none;
-  }
-
+<style>
   .list-item__link {
+    text-decoration: none;
     display: flex;
     flex-direction: column;
     gap: 0;
