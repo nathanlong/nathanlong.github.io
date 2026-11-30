@@ -6,7 +6,12 @@ import Header from '@components/Header.astro';
 import ListItemPost from '@components/ListItemPost.astro';
 import SectionHeader from '@components/SectionHeader.astro';
 import SubscribeCard from '@components/SubscribeCard.astro';
-import { NEWSLETTER, getIssues } from '@/data/newsletter';
+import {
+  NEWSLETTER,
+  getIssues,
+  issueHref,
+  issueTitle,
+} from '@/data/newsletter';
 
 const DESCRIPTION =
   'Every week I spew out thoughts, links, and occasional insights about working in the web industry.';
@@ -33,25 +38,17 @@ const issues = (await getIssues()).slice(0, 8);
         <SectionHeader
           title="Recent issues"
           href={NEWSLETTER.archive}
-          note="external"
           linkLabel="Archive"
         />
-        {issues.length > 0 ? (
-          <ul class="list-item">
-            {issues.map((issue) => (
-              <ListItemPost
-                href={issue.href}
-                title={issue.title}
-                date={issue.date}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p>
-            Catch up on every issue in{' '}
-            <a href={NEWSLETTER.archive}>the archive</a>.
-          </p>
-        )}
+        <ul class="list-item">
+          {issues.map((issue) => (
+            <ListItemPost
+              href={issueHref(issue)}
+              title={issueTitle(issue)}
+              date={issue.data.pubDate}
+            />
+          ))}
+        </ul>
         <Button href={NEWSLETTER.archive}>See more in the Archives</Button>
       </section>
     </main>

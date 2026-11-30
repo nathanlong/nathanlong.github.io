@@ -1,0 +1,67 @@
+---
+import { render } from 'astro:content';
+import BlogPost from '@/layouts/BlogPost.astro';
+import {
+  NEWSLETTER,
+  getIssues,
+  issueHref,
+  issueTitle,
+  type Issue,
+} from '@/data/newsletter';
+
+export async function getStaticPaths() {
+  // Newest first, so the previous entry is the newer issue
+  const issues = await getIssues();
+  return issues.map((entry, i) => ({
+    params: { issue: String(entry.data.issue) },
+    props: { entry, newer: issues[i - 1], older: issues[i + 1] },
+  }));
+}
+
+interface Props {
+  entry: Issue;
+  newer?: Issue;
+  older?: Issue;
+}
+
+const { entry, newer, older } = Astro.props;
+const { Content } = await render(entry);
+const { issue, pubDate, description } = entry.data;
+---
+
+<BlogPost
+  title={issueTitle(entry)}
+  socialImage={`/og/newsletter/${issue}.jpg`}
+  pubDate={pubDate}
+  description={description ?? `Issue #${issue} of ${NEWSLETTER.name}`}
+>
+  <Content />
+  <nav class="issue-nav" aria-label="More issues">
+    {older && (
+      <a class="issue-nav__older" href={issueHref(older)}>
+        &larr; {issueTitle(older)}
+      </a>
+    )}
+    {newer && (
+      <a class="issue-nav__newer" href={issueHref(newer)}>
+        {issueTitle(newer)} &rarr;
+      </a>
+    )}
+  </nav>
+</BlogPost>
+
+<style>
+  .issue-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-start: 3rem;
+    font-size: 0.85em;
+  }
+
+  .issue-nav__newer {
+    margin-inline-start: auto;
+    text-align: end;
+  }
+</style>

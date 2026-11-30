@@ -7,16 +7,32 @@ import FormattedDate from '@components/FormattedDate.astro';
 import Header from '@components/Header.astro';
 import SubscribeCard from '@components/SubscribeCard.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+// Blog posts and newsletter issues share this layout; issues have no tags.
+type Props = Omit<CollectionEntry<'blog'>['data'], 'tags'> & {
+  tags?: string[];
+  /** Site path of the page's social card */
+  socialImage?: string;
+};
 
-const { title, description, pubDate, updatedDate, heroImage, tags } =
-  Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  heroImage,
+  tags,
+  socialImage,
+} = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} />
+    <BaseHead
+      title={title}
+      description={description}
+      socialImage={socialImage}
+    />
   </head>
 
   <body>
@@ -39,15 +55,17 @@ const { title, description, pubDate, updatedDate, heroImage, tags } =
                 </div>
               )}
             </div>
-            <div>&bull;</div>
             {tags && tags.length > 0 && (
-              <div class="post-tags">
-                {tags.map((tag) => (
-                  <a href={`/tags/${tag}/`} class="tag-link">
-                    #{tag}
-                  </a>
-                ))}
-              </div>
+              <>
+                <div>&bull;</div>
+                <div class="post-tags">
+                  {tags.map((tag) => (
+                    <a href={`/tags/${tag}/`} class="tag-link">
+                      #{tag}
+                    </a>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </section>

@@ -13,3 +13,10 @@ export const AVATAR_DENSITIES = [1, 2, 3];
 // Timezone used to display dates and group posts by year, so the output
 // doesn't depend on the timezone of the machine running the build.
 export const SITE_TIMEZONE = 'America/New_York';
+
+// What the default social card (src/pages/og/site.jpg.ts) shows, also used
+// for its alt text
+export const SITE_CARD = {
+  name: 'Nathan Long',
+  role: 'UI Developer at Viget',
+};

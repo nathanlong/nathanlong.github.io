@@ -36,4 +36,34 @@ const lab = defineCollection({
     }),
 });
 
-export const collections = { blog, lab };
+// Net Noodlings issues, routed by issue number: /newsletter/140/
+const newsletter = defineCollection({
+  loader: glob({
+    base: './src/content/newsletter',
+    pattern: '**/*.{md,mdx}',
+  }),
+  schema: z.object({
+    title: z.string(),
+    issue: z.number().int().positive(),
+    pubDate: z.coerce.date(),
+    description: z.string().optional(),
+    // Overrides for the social card (/og/newsletter/<issue>.jpg)
+    social: z
+      .object({
+        // An '@media/' name, or false for no image. Left out, the issue's
+        // first large image is used.
+        image: z
+          .union([z.string().startsWith('@media/'), z.literal(false)])
+          .optional(),
+        // Where to crop the image, like CSS object-position: "50% 15%",
+        // "top", "left bottom". Left out, the most interesting region.
+        focus: z.string().optional(),
+        // A hat id (media/hat--<id>.png), or false for none. Left out, a
+        // hat in season on the send date.
+        hat: z.union([z.string(), z.literal(false)]).optional(),
+      })
+      .optional(),
+  }),
+});
+
+export const collections = { blog, lab, newsletter };

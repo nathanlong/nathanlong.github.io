@@ -1,0 +1,42 @@
+---
+title: "Potato Sprites and Musical Billiards"
+issue: 45
+pubDate: 2024-06-24T06:30:00-0400
+---
+
+import Figure from '@components/content/Figure.astro';
+
+Hey friends,
+
+How many tickles does it take to make an octopus laugh?
+
+`Ten-tickles` 🐙
+
+(Oof, that one's pretty bad 😅).
+
+---
+
+## Thinking Too Hard
+
+I spent time last week investigating sprite animations. And yes, I'm talking sprites like ye olde video games. For pixel art, it's a blast, especially if you have something like [Aseprite](https://aseprite.org/). Just look at these little vegetables (well... and one fruit...) I made:
+
+<Figure image="@media/newsletter-45--01.gif" alt="Running potato" width={64} inline pixelated /> <Figure image="@media/newsletter-45--02.gif" alt="Weird carrot" width={64} inline pixelated />  <Figure image="@media/newsletter-45--03.gif" alt="Angry flying tomato" width={64} inline pixelated />
+
+Super cute. But sprites work for more than just games. They're also great for:
+
+- Faking 3D objects
+- Allowing transparency
+- Scrubbing through an image sequence (Apple did this with the AirPod site)
+
+You can see a demo of all three at: [https://nathan-long.com/experiments/gsap-sprites/](https://nathan-long.com/experiments/gsap-sprites/) and you can [check the code here](https://github.com/nathanlong/experiments/tree/main/src/gsap-sprites).
+
+One of my coworkers also pointed out with `webp` and `avif` we can REALLY crunch down these transparent `pngs` like we wouldn't have been able to a few years ago. It's a viable technique IF (big if) you can get the generated assets. That's the hard part. I can change a few pixels per frame for my vegetables, but you'd need some 3D chops to generate the phone and Airpod image sequences from the demo.
+
+---
+
+## Interesting Web Bits
+
+* We now have a native API to detect [if the browser window is inactive](https://developer.mozilla.org/en-US/blog/using-the-page-visibility-api/).
+* Lynn Fisher writes about her ongoing project of [amazing single div CSS illustrations](https://lynnandtonic.com/thoughts/entries/ten-years-of-a-single-div/).
+* [HTMX 2.0.0 was released](https://htmx.org/posts/2024-06-17-htmx-2-0-0-is-released/)
+* A fun little... music..? maker with [colliding billiard balls](https://billard.medusis.com/)

@@ -1,0 +1,32 @@
+---
+title: "The Greatest Candy and Event Delegation"
+issue: 14
+pubDate: 2023-11-06T09:31:36-0500
+---
+
+import Figure from '@components/content/Figure.astro';
+
+Hey Folks,
+
+It was a good spooky candy week, but let me submit to you, dear reader, that the greatest of all candies is largely absent from this week's candy hauls:
+
+<Figure image="@media/newsletter-14--01.jpg" alt="A single caramel cream in a wrapper with a deliciously chewy caramel exterior and a sweet cream interior..." width={250} />
+
+That's right. The humble [Caramel Cream](https://www.caramelcreams.com/). Perfected over 100 years ago and still delivering today. I recommend you try it if you've never had one.
+
+---
+
+## Thinking Too Hard
+
+I had an issue this week where I have two technologies that don't talk to each other. My coworker suggested a technique I had seen before but never knew the name of. It's ... *whispers* ✨ [event delegation](https://gomakethings.com/why-event-delegation-is-a-better-way-to-listen-for-events-in-vanilla-js/) ✨. Because the event bubbles up the DOM to the `document` object, it doesn't matter whether one system knows about the other or not ... The DOM knows!
+
+This is also great for closing patterns, like closing a dropdown if you click outside of it. You just invert it, instead of looking for that particular element in the `event.target` you check to see if it's NOT there. The [matches()](https://developer.mozilla.org/en-US/docs/Web/API/Element/matches) and [closest()](https://developer.mozilla.org/en-US/docs/Web/API/Element/closest) methods work really well here.
+
+---
+
+## Interesting Web Bits
+
+-   [I Accidentally Saved Half A Million Dollars](https://ludic.mataroa.blog/blog/i-accidentally-saved-half-a-million-dollars) - just... oof.   
+-   Julia Evans breaks down [some confusing git terminology](https://jvns.ca/blog/2023/11/01/confusing-git-terminology/)
+-   A neat [halloween terminal game](https://joel.tools/halloween/)
+-   A dueling set of blog posts dropped recently on [Why I Won’t Use Next.js](https://www.epicweb.dev/why-i-wont-use-nextjs) and [Why I’m Using Next.js](https://leerob.io/blog/using-nextjs) Kent asserts Next.js is too magic, doesn't utilize the web platform, and is hard to deploy (anywhere but Vercel). Lee says Next DOES teach web platform, that it's fully functional self-hosted, and allows a developer to write everything in one go... 🍿🍿

@@ -1,0 +1,59 @@
+---
+title: "Letting Go and PIZZAINT"
+issue: 101
+pubDate: 2025-08-18T11:23:05-0400
+---
+
+import Figure from '@components/content/Figure.astro';
+
+Hey friends,
+
+For my birthday, I received this envelope from my oldest:
+
+<Figure image="@media/newsletter-101--01.jpg" alt="Envelope addressed to: Mr. Old Person, Elderly Rd., 40 Years City, NC" />
+
+Yep, now a proud resident of 40 Years City!  (Don't worry, I won't let aging keep me down... it's too hard to get up again. 😂👴)
+
+---
+
+## Thinking Too Hard 🤔
+
+Welp, I finally got around to finishing the [Summer Purge](/newsletter/90/) of my [editor setup](https://github.com/nathanlong/dotfiles).
+
+One of the things I love about Vim and Neovim is the community. Nearly every one of my plugins is developed by a passionate (and quite brilliant) community.
+
+However, sometimes people move on. [Packer](https://github.com/wbthomason/packer.nvim), the plugin manager I've used since I made the switch to a full [Lua](https://www.lua.org/), is now in maintenance mode. Enter [Lazy.nvim](https://github.com/folke/lazy.nvim), a new manager with fine-grained lazy loading module control and a very nice interface! But it's normal usage means ... 
+
+`...MULTIPLE FILES!` 😱
+
+You might be thinking... um, so what? Isn't that pretty much standard everywhere? You'd be right, but I've resisted splitting my vim config for a long time. I thought that if I started splitting my vim config into partials it'd start to balloon in complexity and length — that the abstraction would make it too easy to keep adding things and lose touch with what's actually going on in there. So even when I saw lots of [configs](https://github.com/b0o/nvim-conf) [of](https://github.com/kristijanhusak/neovim-config/tree/master) [folks](https://github.com/folke/dot) [I](https://github.com/mvpopuk/dotfiles/tree/main) [respect](https://github.com/elijahmanor/dotfiles) start to do it, I waited.
+
+But to REALLY clean is to take stock and figure out whether the things you have are still providing value. IN this case a sort of digital [Konmari](https://konmari.com/about-the-konmari-method/). If it's no longer providing value, we need to "thank them for their service – then let them go." My concern over splitting my config into multiple files was unfounded, in fact, this new method makes it EASIER to manage plugins by better colocation of initialization and setup. It was time to let the single-file mental construct go.
+
+Along the way I also found solutions to small problems I've had for awhile: remembering which file is in which split, which of the hundreds of keystrokes did I bind that command to, chunky scrolling of loooooong lines — be looking for a follow-up post with the specifics!
+
+Oh, and my startup time is down to `98.09ms` 😎 (Was I profiling it before? No. Do I feel cool now for having a sub 100ms editor startup? Absolutely.)
+
+---
+
+## Interesting Web Bits 🍜
+
+**Web Stuff**
+
+* An impressive demo of [glitch effect transitions](https://codepen.io/filipz/pen/ogjWmPg) using both Three.js and shaders.
+* Andrey Sitnik from EvilMartians talks about [what they learned from creating PostCSS](https://evilmartians.com/chronicles/what-we-learned-from-creating-postcss).
+* [Pipe operators are coming in PHP 8.5](https://thephp.foundation/blog/2025/07/11/php-85-adds-pipe-operator/). 
+* Stank makes a [counter component in pure HTML/CSS for funsies](https://muffinman.io/blog/css-only-counter/).
+* Geoffrey Lit wonders [if we should have more AI HUDs than AI Co-pilots](https://www.geoffreylitt.com/2025/07/27/enough-ai-copilots-we-need-ai-huds.html), with practically prescient sources from 33 years ago!
+* Chris Ferdinandi shows us how to [find the index in a JS `for` loop](https://gomakethings.com/getting-the-index-in-a-for...of-loop/).
+* The [2025 JS13K competition has started](https://js13kgames.com/2025/blog/competition-has-started)!! I always love seeing the creativity that comes out of constraints. Check out last year's winners around the theme: [Triskaidekaphobia](https://js13kgames.com/2024/) (fear of the number 13...)
+
+**Other Stuff**
+
+* I feel this way about notebooks and art supplies: ["Always buy the $200 (aka cheap) Yamaha"](https://daverupert.com/2025/07/always-buy-the-yamaha/). Better to USE it than to baby it and hide it away.
+* Wouter Groeneveld talks about how he recognized a piece of software during a hospital stay and [was ashamed](https://brainbaking.com/post/2025/08/on-being-haunted-by-my-corporate-software-past/).
+* A timely and mildly unnerving visual experiment of [revealing ages](https://piel-fawn.vercel.app/).
+* Just weird enough to be true (maybe?) the [PIZZAINT](https://www.pizzint.watch/) tracks the delivery of pizza to the government as a pre-event indicator. 
+* I've always loved the boldness of linocuts, and these prints from [Le Vilain](https://levilain.fr/galerie/) are no exception.
+* [This site](https://sky.dlazaro.ca/) mimics the current sky at your location as a gradient. 🌞☁️
+* So apparently there was an [international competition](https://www.projecthyperion.org/) run by a seemingly-real [non-profit](https://i4is.org/) on the design of a generational spaceship?

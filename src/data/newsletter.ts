@@ -1,44 +1,27 @@
-// Net Noodlings, the weekly newsletter on Buttondown. Issues come from its RSS
-// feed at build time, so the homepage and /newsletter list the latest ones.
-import Parser from 'rss-parser';
+// Net Noodlings, the weekly newsletter. Issues are written here, in
+// src/content/newsletter, and pasted into Buttondown to send, so the site
+// owns the archive and Buttondown only handles subscribers and delivery.
+import { getCollection, type CollectionEntry } from 'astro:content';
 
 export const NEWSLETTER = {
   name: 'Net Noodlings with Nathan',
-  archive: 'https://buttondown.com/nathanlong/archive/',
-  rss: 'https://buttondown.com/nathanlong/rss',
+  archive: '/newsletter/archive/',
+  rss: '/newsletter/rss.xml',
   subscribe: 'https://buttondown.com/api/emails/embed-subscribe/nathanlong',
   referral: 'https://buttondown.com/refer/nathanlong',
 };
 
-export interface Issue {
-  href: string;
-  title: string;
-  date: Date;
-}
+export type Issue = CollectionEntry<'newsletter'>;
 
-async function fetchIssues(): Promise<Issue[]> {
-  try {
-    const feed = await new Parser().parseURL(NEWSLETTER.rss);
-    // Feed fields are all optional, so skip anything incomplete and parse dates
-    return feed.items.flatMap(({ link, title, isoDate, pubDate }) => {
-      const date = isoDate ?? pubDate;
-      return link && title && date
-        ? [{ href: link, title, date: new Date(date) }]
-        : [];
-    });
-  } catch (error) {
-    // A Buttondown outage shouldn't fail the whole build; the lists just
-    // come out empty and pages fall back to the archive link.
-    console.warn(`[newsletter] Couldn't load ${NEWSLETTER.rss}:`, error);
-    return [];
-  }
-}
+export const issueHref = (issue: Issue) => `/newsletter/${issue.data.issue}/`;
 
-// One request per build, however many pages ask
-let issues: Promise<Issue[]> | undefined;
+/** How an issue is titled everywhere it's listed or shown: "#140: Title" */
+export const issueTitle = (issue: Issue) =>
+  `#${issue.data.issue}: ${issue.data.title}`;
 
-/** The newest issues first, as many as the feed carries (currently 30). */
-export function getIssues() {
-  issues ??= fetchIssues();
-  return issues;
+/** Every issue, newest first */
+export async function getIssues(): Promise<Issue[]> {
+  return (await getCollection('newsletter')).sort(
+    (a, b) => b.data.issue - a.data.issue,
+  );
 }

@@ -8,7 +8,12 @@ import ListItemLab from '@/components/ListItemLab.astro';
 import SectionHeader from '@components/SectionHeader.astro';
 import { SITE_DESCRIPTION } from '@/consts';
 import { getExperiments, lastTouched } from '@/data/lab';
-import { NEWSLETTER, getIssues } from '@/data/newsletter';
+import {
+  NEWSLETTER,
+  getIssues,
+  issueHref,
+  issueTitle,
+} from '@/data/newsletter';
 
 const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
@@ -65,17 +70,13 @@ const latestNews = (await getIssues()).slice(0, 3);
         </ul>
       </section>
       <section class="flow flow-2">
-        <SectionHeader
-          title="Newsletter"
-          note="external"
-          href={NEWSLETTER.archive}
-        />
+        <SectionHeader title="Newsletter" href={NEWSLETTER.archive} />
         <ul class="list-item">
           {latestNews.map((item) => (
             <ListItemPost
-              href={item.href}
-              title={item.title}
-              date={item.date}
+              href={issueHref(item)}
+              title={issueTitle(item)}
+              date={item.data.pubDate}
             />
           ))}
         </ul>
