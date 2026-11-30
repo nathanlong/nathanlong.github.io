@@ -92,76 +92,31 @@ const rgb = (hex: string) => {
 const dataUri = (buf: Buffer, type = 'png') =>
   `data:image/${type};base64,${buf.toString('base64')}`;
 
-const FOCUS_KEYWORDS: Record<string, number> = {
-  left: 0,
-  top: 0,
-  center: 0.5,
-  right: 1,
-  bottom: 1,
-};
-const focusPart = (part: string) =>
-  part.endsWith('%') ? Number(part.slice(0, -1)) / 100 : FOCUS_KEYWORDS[part];
-
-/**
- * A focus like CSS object-position, as [x, y] fractions: "50% 15%", "top",
- * "right bottom". One value sets the axis it names (x for a percentage) and
- * centers the other.
- */
-export function parseFocus(focus: string): [number, number] {
-  const parts = focus.trim().split(/\s+/);
-  const valid = (p: string) => /^\d{1,3}%$/.test(p) || p in FOCUS_KEYWORDS;
-  if (parts.length > 2 || !parts.every(valid))
-    throw new Error(`Invalid social image focus: "${focus}"`);
-  if (parts.length === 1) {
-    const [p] = parts;
-    return p === 'top' || p === 'bottom'
-      ? [0.5, focusPart(p)]
-      : [focusPart(p), 0.5];
-  }
-  // Keywords may come in either order ("top left"); percentages are x then y
-  let [a, b] = parts;
-  if (a === 'top' || a === 'bottom' || b === 'left' || b === 'right')
-    [a, b] = [b, a];
-  return [focusPart(a), focusPart(b)];
-}
-
-/**
- * The image scaled to cover the card. With a focus, that point stays in
- * view; without one, sharp picks the most interesting region. GIFs use
- * their first frame.
- */
-async function cropToCard(imagePath: string, focus?: string) {
-  const image = sharp(imagePath, { animated: false });
-  if (!focus)
-    return image.resize(OG_WIDTH, OG_HEIGHT, {
-      fit: 'cover',
-      position: 'attention',
-    });
-  const [fx, fy] = parseFocus(focus);
-  const { width = OG_WIDTH, height = OG_HEIGHT } = await sharp(imagePath, {
-    animated: false,
-  }).metadata();
-  const scale = Math.max(OG_WIDTH / width, OG_HEIGHT / height);
-  const w = Math.max(OG_WIDTH, Math.round(width * scale));
-  const h = Math.max(OG_HEIGHT, Math.round(height * scale));
-  return image.resize(w, h).extract({
-    left: Math.round((w - OG_WIDTH) * fx),
-    top: Math.round((h - OG_HEIGHT) * fy),
-    width: OG_WIDTH,
-    height: OG_HEIGHT,
-  });
-}
+/** An edge or corner of an image to keep in view, as sharp names them */
+export type Focus =
+  | 'top'
+  | 'right'
+  | 'bottom'
+  | 'left'
+  | 'right top'
+  | 'right bottom'
+  | 'left bottom'
+  | 'left top';
 
 /** The image in two colors: shadows → `dark`, highlights → `light` */
 async function duotone(
   imagePath: string,
   dark: string,
   light: string,
-  focus?: string,
+  focus?: Focus,
 ) {
-  const { data, info } = await (
-    await cropToCard(imagePath, focus)
-  )
+  // Scaled to cover the card, keeping the focus edge in view or, without
+  // one, the region sharp finds most interesting. GIFs use their first frame.
+  const { data, info } = await sharp(imagePath, { animated: false })
+    .resize(OG_WIDTH, OG_HEIGHT, {
+      fit: 'cover',
+      position: focus ?? 'attention',
+    })
     .flatten({ background: '#ffffff' })
     .grayscale()
     .normalise()
@@ -197,23 +152,27 @@ async function wash(palette: Palette) {
 
 /** The avatar, optionally in a hat (hats are drawn on the avatar's canvas) */
 async function avatar(hatPath?: string, height = 300) {
-  const base = sharp(asset('src/assets/images/avatar-base.png'));
-  const layered = hatPath
-    ? await base
-        .composite([{ input: hatPath }])
-        .png()
-        .toBuffer()
-    : await base.png().toBuffer();
+  // Two passes: sharp resizes before it composites
+  const layered = await sharp(asset('src/assets/images/avatar-base.png'))
+    .composite(hatPath ? [{ input: hatPath }] : [])
+    .png()
+    .toBuffer();
   return sharp(layered).resize({ height }).png().toBuffer();
 }
 
 /** Images narrower than this (emoji, sprites) are too small for a card */
 const MIN_IMAGE_WIDTH = 500;
 
-/** The first image file that's big enough to fill a card, if any */
+/**
+ * The first image file that's big enough to fill a card, if any. Paths that
+ * aren't readable images (a name mentioned in a code block) are skipped.
+ */
 export async function firstUsableImage(paths: string[]) {
   for (const p of paths) {
-    const { width = 0 } = await sharp(p).metadata();
+    const width = await sharp(p)
+      .metadata()
+      .then((m) => m.width ?? 0)
+      .catch(() => 0);
     if (width >= MIN_IMAGE_WIDTH) return p;
   }
   return undefined;
@@ -248,10 +207,10 @@ function cacheKey(options: CardOptions) {
 export async function renderCardCached(options: CardOptions): Promise<Buffer> {
   const file = path.join(CACHE_DIR, `${cacheKey(options)}.jpg`);
   if (fs.existsSync(file)) return fs.readFileSync(file);
-  const png = await renderCard(options);
+  const jpg = await renderCard(options);
   fs.mkdirSync(CACHE_DIR, { recursive: true });
-  fs.writeFileSync(file, png);
-  return png;
+  fs.writeFileSync(file, jpg);
+  return jpg;
 }
 
 // --- Layout (Satori) -----------------------------------------------------
@@ -309,8 +268,8 @@ export interface CardOptions {
   mark?: string;
   /** Background image file; without one, the card uses the daypart wash */
   image?: string;
-  /** Where to crop the image, like CSS object-position: "50% 15%", "top" */
-  focus?: string;
+  /** Edge or corner of the image to keep in view: "top", "left bottom" */
+  focus?: Focus;
   /** Hat image file for the avatar; without one, the bare avatar */
   hat?: string;
   daypart: DaypartId;
@@ -373,6 +332,29 @@ async function toJpeg(tree: Node) {
     .toBuffer();
 }
 
+/** The small uppercase label with a dash before it, e.g. "— NET NOODLINGS" */
+const kickerRow = (kicker: string, palette: Palette) =>
+  h(
+    'div',
+    {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 16,
+      fontSize: 30,
+      fontWeight: 600,
+      letterSpacing: 2,
+      textTransform: 'uppercase',
+      color: palette.accent,
+    },
+    h('div', {
+      width: 48,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: palette.accent,
+    }),
+    kicker,
+  );
+
 function typeCard(
   background: Buffer,
   avatarSrc: string,
@@ -425,26 +407,7 @@ function typeCard(
         flexDirection: 'column',
         justifyContent: 'space-between',
       },
-      h(
-        'div',
-        {
-          display: 'flex',
-          alignItems: 'center',
-          gap: 16,
-          fontSize: 30,
-          fontWeight: 600,
-          letterSpacing: 2,
-          textTransform: 'uppercase',
-          color: palette.accent,
-        },
-        h('div', {
-          width: 48,
-          height: 6,
-          borderRadius: 3,
-          backgroundColor: palette.accent,
-        }),
-        kicker,
-      ),
+      kickerRow(kicker, palette),
       h(
         'div',
         {
@@ -514,26 +477,7 @@ function profileCard(
         flexDirection: 'column',
         gap: 36,
       },
-      h(
-        'div',
-        {
-          display: 'flex',
-          alignItems: 'center',
-          gap: 16,
-          fontSize: 30,
-          fontWeight: 600,
-          letterSpacing: 2,
-          textTransform: 'uppercase',
-          color: palette.accent,
-        },
-        h('div', {
-          width: 48,
-          height: 6,
-          borderRadius: 3,
-          backgroundColor: palette.accent,
-        }),
-        kicker,
-      ),
+      kickerRow(kicker, palette),
       h(
         'div',
         {

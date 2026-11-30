@@ -12,18 +12,17 @@ interface Props {
   description: string;
   /** Site path of a 1200×630 social card; defaults to the site's card */
   socialImage?: string;
-  /** What the social card shows; defaults to the page title */
-  socialImageAlt?: string;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const { title: pageTitle, description, socialImage } = Astro.props;
-const socialImageURL = new URL(socialImage ?? '/og/site.jpg', Astro.site);
-const socialImageAlt = socialImage
-  ? (Astro.props.socialImageAlt ?? pageTitle ?? title)
-  : `${SITE_CARD.name}, ${SITE_CARD.role}`;
 const title = pageTitle ? `${pageTitle} - ${SITE_TITLE}` : SITE_TITLE;
+const socialImageURL = new URL(socialImage ?? '/og/site.jpg', Astro.site);
+// A page's own card shows its title; the site card shows name and role
+const socialImageAlt = socialImage
+  ? (pageTitle ?? SITE_TITLE)
+  : `${SITE_CARD.name}, ${SITE_CARD.role}`;
 ---
 
 <!-- Global Metadata -->

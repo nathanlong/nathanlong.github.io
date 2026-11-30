@@ -1,10 +1,9 @@
-// Net Noodlings, the weekly newsletter. Issues are written here, in
-// src/content/newsletter, and pasted into Buttondown to send, so the site
-// owns the archive and Buttondown only handles subscribers and delivery.
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export const NEWSLETTER = {
   name: 'Net Noodlings with Nathan',
+  /** For tight spots, like the social card's label */
+  shortName: 'Net Noodlings',
   archive: '/newsletter/archive/',
   rss: '/newsletter/rss.xml',
   subscribe: 'https://buttondown.com/api/emails/embed-subscribe/nathanlong',

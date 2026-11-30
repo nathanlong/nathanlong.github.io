@@ -21,6 +21,8 @@ e_question "What's the description? (string, optional)"
 read -r description
 
 slug=$(print -r -- "$title" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-|-$//g')
+# A title with no ASCII letters or digits (emoji, say) leaves nothing
+[[ -n $slug ]] || slug=issue
 new_path="src/content/newsletter/${issue}-${slug}.md"
 
 # ISO timestamp with offset, so the date doesn't shift by timezone

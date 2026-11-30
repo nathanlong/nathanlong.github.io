@@ -55,9 +55,20 @@ const newsletter = defineCollection({
         image: z
           .union([z.string().startsWith('@media/'), z.literal(false)])
           .optional(),
-        // Where to crop the image, like CSS object-position: "50% 15%",
-        // "top", "left bottom". Left out, the most interesting region.
-        focus: z.string().optional(),
+        // Edge or corner of the image to keep in view (sharp's names). Left
+        // out, the most interesting region.
+        focus: z
+          .enum([
+            'top',
+            'right',
+            'bottom',
+            'left',
+            'right top',
+            'right bottom',
+            'left bottom',
+            'left top',
+          ])
+          .optional(),
         // A hat id (media/hat--<id>.png), or false for none. Left out, a
         // hat in season on the send date.
         hat: z.union([z.string(), z.literal(false)]).optional(),

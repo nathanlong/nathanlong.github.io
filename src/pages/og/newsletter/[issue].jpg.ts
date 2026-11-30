@@ -22,11 +22,11 @@ async function backgroundFor({ data, body = '' }: Issue) {
   return firstUsableImage(names.map(mediaFile));
 }
 
-/** The frontmatter's hat: a Hat, null for none, undefined to pick one */
-function hatOverride({ data }: Issue) {
+/** The frontmatter's hat, none if it says false, or else one in season */
+function hatForIssue({ data }: Issue) {
   const id = data.social?.hat;
-  if (id === undefined) return undefined;
-  if (id === false) return null;
+  if (id === false) return undefined;
+  if (id === undefined) return hatFor(data.pubDate, data.issue);
   const hat = hats.find((h) => h.id === id);
   if (!hat)
     throw new Error(
@@ -36,14 +36,13 @@ function hatOverride({ data }: Issue) {
 }
 
 export const GET: APIRoute<{ entry: Issue }> = async ({ props: { entry } }) => {
-  const { issue, title, pubDate } = entry.data;
+  const { issue, title } = entry.data;
   // Rotate through the dayparts by issue, each in its own light or dark
   const daypart = dayparts[issue % dayparts.length];
-  const override = hatOverride(entry);
-  const hat = override === undefined ? hatFor(pubDate, issue) : override;
+  const hat = hatForIssue(entry);
   const jpg = await renderCardCached({
     title,
-    kicker: NEWSLETTER.name.replace(/ with Nathan$/, ''),
+    kicker: NEWSLETTER.shortName,
     mark: `#${issue}`,
     image: await backgroundFor(entry),
     focus: entry.data.social?.focus,

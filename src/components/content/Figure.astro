@@ -26,9 +26,10 @@ interface Props {
 const { image, alt, width, caption, href, inline, pixelated } = Astro.props;
 const src = await resolveImage(image);
 // Reading the image's own fields marks the original file to be shipped too,
-// so read its size from the untracked copy Astro provides instead
-const { width: sourceWidth } = (src as ImageMetadata & { clone: ImageMetadata })
-  .clone;
+// so read its size from the untracked copy Astro provides instead (Astro's
+// own <Image> does the same; SVGs have no copy)
+const { width: sourceWidth } =
+  (src as ImageMetadata & { clone?: ImageMetadata }).clone ?? src;
 // Text column width, so full-width images aren't built larger than shown
 const MAX_WIDTH = 720;
 const displayWidth = Math.min(width ?? sourceWidth, MAX_WIDTH, sourceWidth);
