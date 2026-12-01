@@ -1,12 +1,17 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
+import Button from '@components/Button.astro';
 import FormattedDate from '@components/FormattedDate.astro';
+import { SITE_TIMEZONE } from '@/consts';
 
 type Props = {
   title: string;
   description: string;
-  date: Date;
+  /** When the experiment started */
+  created: Date;
+  /** Last meaningful update; shown only when it's a different day */
+  updated?: Date;
   image: ImageMetadata;
   imageAlt: string;
   href: string;
@@ -19,12 +24,18 @@ const {
   source,
   title,
   description,
-  date,
+  created,
+  updated,
   image,
   imageAlt,
   level = 3,
 } = Astro.props;
 const Heading = `h${level}` as const;
+
+// Compare calendar days in the site's timezone, as FormattedDate shows them
+const day = (date: Date) =>
+  date.toLocaleDateString('en-CA', { timeZone: SITE_TIMEZONE });
+const showUpdated = updated && day(updated) !== day(created);
 ---
 
 <style>
@@ -49,8 +60,15 @@ const Heading = `h${level}` as const;
     margin-top: 0.25rem;
   }
 
-  .list-item__lab__image {
+  /* A second way to the "View" link for pointer users. Hidden from
+     keyboard and screen readers so each card has one View link. */
+  .list-item__lab__image-link {
     flex-shrink: 0;
+    border-radius: 0.5rem;
+  }
+
+  .list-item__lab__image {
+    display: block;
     aspect-ratio: 1/1;
     width: 5rem;
     height: auto;
@@ -58,45 +76,89 @@ const Heading = `h${level}` as const;
     background-color: var(--surface-sunken);
   }
 
+  /* Two groups: the text (title, description, dates) set tight, then
+     the actions a step further away */
   .list-item__lab__content {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.75rem;
   }
 
-  .list-item__meta-list {
+  .list-item__dates {
     display: flex;
-    gap: 1rem;
-    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: 1ch;
     font-family: var(--font-mono);
-    font-size: 0.7em;
+    font-size: 0.65em;
+    /* Matches the description, so the gap above isn't padded by leading */
+    line-height: 1.25;
+    margin-top: 0.375rem;
+    color: var(--text-muted);
   }
 
-  /* Sized by the meta row, so it matches the links beside it */
-  .list-item__date {
-    color: var(--text-muted);
+  .list-item__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 </style>
 
 <li class="list-item__lab">
-  <Image
-    class="list-item__lab__image"
-    src={image}
-    alt={imageAlt}
-    width={80}
-    densities={[1, 2]}
-  />
+  {href ? (
+    <a
+      class="list-item__lab__image-link"
+      href={href}
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <Image
+        class="list-item__lab__image"
+        src={image}
+        alt={imageAlt}
+        width={80}
+        densities={[1, 2]}
+      />
+    </a>
+  ) : (
+    <Image
+      class="list-item__lab__image"
+      src={image}
+      alt={imageAlt}
+      width={80}
+      densities={[1, 2]}
+    />
+  )}
   <div class="list-item__lab__content">
     <div>
       <Heading class="list-item__title">{title}</Heading>
       <p class="list-item__description">{description}</p>
-    </div>
-    <div class="list-item__meta-list">
-      <p class="list-item__date">
-        <FormattedDate date={date} />
+      <p class="list-item__dates">
+        {showUpdated && (
+          <>
+            <span>
+              Updated <FormattedDate date={updated} />
+            </span>
+            <span aria-hidden="true">·</span>
+          </>
+        )}
+        <span>
+          Created <FormattedDate date={created} />
+        </span>
       </p>
-      {href && <a href={href}>View</a>}
-      {source && <a href={source}>Source</a>}
     </div>
+    {(href || source) && (
+      <div class="list-item__actions">
+        {href && (
+          <Button href={href} size="small">
+            View<span class="sr-only"> {title}</span>
+          </Button>
+        )}
+        {source && (
+          <Button href={source} variant="secondary" size="small">
+            Source<span class="sr-only"> for {title}</span>
+          </Button>
+        )}
+      </div>
+    )}
   </div>
 </li>

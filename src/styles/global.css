@@ -139,23 +139,83 @@
   font-display: swap;
 }
 
+/* Metric-matched fallback: Arial stretched to Atkinson's average character
+   width and vertical metrics, so text wraps and sits the same before and
+   after the swap (no layout shift). Separate faces per weight band because
+   Atkinson gets wider as it gets heavier, faster than Arial Bold does.
+   Values from each face's hhea metrics and English-frequency-weighted
+   glyph widths (the Capsize method): size-adjust = Atkinson avg width /
+   Arial avg width; each override = Atkinson metric / size-adjust.
+   Where Arial isn't installed (Linux, Android), local() fails and the
+   stack falls through to system-ui unadjusted.
+
+   unicode-range keeps the fallback to Latin text and punctuation. Arial
+   has text glyphs for some emoji (♥ ☺ ♠ ‼ ↔); without the limit, those
+   would skip Atkinson and render as flat Arial glyphs instead of reaching
+   the system emoji font. ‼ (U+203C) and ⁉ (U+2049) are carved out of the
+   punctuation block for the same reason. */
+
+@font-face {
+  font-family: 'Atkinson Fallback';
+  src: local('Arial'), local('ArialMT');
+  unicode-range:
+    U+0000-024F, U+0259, U+02B0-036F, U+1E00-1EFF, U+2000-203B, U+203D-2048,
+    U+204A-206F, U+20A0-20CF, U+2122, U+2212, U+2215;
+  font-weight: 100 500;
+  size-adjust: 99.72%;
+  ascent-override: 79.82%;
+  descent-override: 16.14%;
+  line-gap-override: 20.06%;
+}
+
+@font-face {
+  font-family: 'Atkinson Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  unicode-range:
+    U+0000-024F, U+0259, U+02B0-036F, U+1E00-1EFF, U+2000-203B, U+203D-2048,
+    U+204A-206F, U+20A0-20CF, U+2122, U+2212, U+2215;
+  font-weight: 600 700;
+  size-adjust: 100.05%;
+  ascent-override: 79.56%;
+  descent-override: 16.09%;
+  line-gap-override: 19.99%;
+}
+
+@font-face {
+  font-family: 'Atkinson Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  unicode-range:
+    U+0000-024F, U+0259, U+02B0-036F, U+1E00-1EFF, U+2000-203B, U+203D-2048,
+    U+204A-206F, U+20A0-20CF, U+2122, U+2212, U+2215;
+  font-weight: 800 900;
+  size-adjust: 103.65%;
+  ascent-override: 76.8%;
+  descent-override: 15.53%;
+  line-gap-override: 19.3%;
+}
+
 :root {
   color-scheme: light dark;
   --font-sans:
-    'Atkinson Hyperlegible Next', system-ui, -apple-system, BlinkMacSystemFont,
-    'Segoe UI', Roboto, 'Noto Sans', Ubuntu, Cantarell, 'Helvetica Neue', Arial,
-    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+    'Atkinson Hyperlegible Next', 'Atkinson Fallback', system-ui, sans-serif;
   --font-mono:
-    'JetBrains Mono', 'Fira Code', 'Source Code Pro', 'IntelOne Mono',
-    Inconsolata, Consolas, MonoLisa, Monoid, Menlo, Monaco, Andale Mono WT,
-    Andale Mono, DejaVu Sans Mono, Bitstream Vera Sans Mono, Liberation Mono,
-    Nimbus Mono L, monospace;
+    'JetBrains Mono', 'JetBrainsMono Nerd Font', 'Fira Code',
+    'FiraCode Nerd Font', 'Cascadia Code', 'Berkeley Mono', 'MonoLisa',
+    'Geist Mono', 'Monaspace Neon', 'Commit Mono', 'Iosevka', 'Hack',
+    'Hack Nerd Font', 'Source Code Pro', 'IBM Plex Mono', 'Victor Mono',
+    'Operator Mono', 'Dank Mono', 'Maple Mono', 'IntelOne Mono', 'Inconsolata',
+    'Roboto Mono', 'Ubuntu Mono', 'Monoid', 'MesloLGS NF', ui-monospace,
+    'SF Mono', Menlo, Monaco, 'Cascadia Mono', Consolas, 'Andale Mono',
+    'DejaVu Sans Mono', 'Liberation Mono', monospace;
   /* Grid values */
   --gap: clamp(1rem, 6vw, 3rem);
   --full: minmax(var(--gap), 1fr);
-  --content: min(55ch, 100% - var(--gap) * 2);
-  --popout: minmax(0, 2ch);
-  --feature: minmax(0, 10ch);
+  /* em, not ch: ch is the width of "0", which differs between Atkinson
+     and its fallback, so ch-based widths reflow when the font swaps in.
+     30.5em is about 70 characters per line in Atkinson. */
+  --content: min(32em, 100% - var(--gap) * 2);
+  --popout: minmax(0, 1.3em);
+  --feature: minmax(0, 6.5em);
 }
 
 /* Theme
@@ -176,6 +236,24 @@
 
 :root[data-scheme='dark'] {
   color-scheme: dark;
+}
+
+/* Dotted rules, made to stand out slightly no matter the bg */
+:root {
+  --rule-blend: screen;
+  --rule-opacity: 50%;
+}
+
+:root[data-scheme='light'] {
+  --rule-blend: multiply;
+  --rule-opacity: 60%;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-scheme]) {
+    --rule-blend: multiply;
+    --rule-opacity: 60%;
+  }
 }
 
 /* Tokens built from the daypart colors. On [data-daypart] as well as
@@ -313,6 +391,18 @@ h6 {
   text-wrap: pretty;
 }
 
+h1 {
+  font-weight: 900;
+}
+
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 700;
+}
+
 /* Type scale
    ==========================================================================
    body sets the one base size (1.25rem, 1.125rem on narrow screens); type
@@ -369,7 +459,20 @@ a:hover {
 .prose h2 {
   --flow-space: 3rem;
   line-height: 1.3;
+  position: relative;
+  /* Room for the rule, where a border-bottom would sit */
+  padding-bottom: 3px;
+}
+
+/* The rule is a pseudo-element so the blend doesn't touch the heading text */
+.prose h2::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
   border-bottom: 3px dotted var(--surface-sunken);
+  opacity: var(--rule-opacity);
+  mix-blend-mode: var(--rule-blend);
+  pointer-events: none;
 }
 
 .prose h3 {
@@ -413,7 +516,7 @@ pre > code {
 }
 
 blockquote {
-  padding: 1ch 2ch;
+  padding: 0.65em 1.3em;
   margin: 0;
   font-size: 1.125em;
   font-weight: 400;
@@ -429,7 +532,15 @@ blockquote {
 hr {
   border: none;
   border-top: 3px dotted var(--surface-sunken);
+  opacity: var(--rule-opacity);
+  mix-blend-mode: var(--rule-blend);
 }
+
+/* Allow newsletters to keep their dividers, but hide for web */
+.prose hr:has(+ h2) {
+  display: none;
+}
+
 ul,
 ol {
   padding-left: 1em;

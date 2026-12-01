@@ -1,5 +1,9 @@
 ---
-import { SITE_TITLE, AVATAR_HEIGHT_PX, AVATAR_DENSITIES } from '@/consts';
+import {
+  SITE_TITLE,
+  AVATAR_CANVAS_HEIGHT_PX,
+  AVATAR_DENSITIES,
+} from '@/consts';
 import { getImage } from 'astro:assets';
 import HeaderLink from '@components/HeaderLink.astro';
 import SiteAvatar from '@components/SiteAvatar.astro';
@@ -24,7 +28,7 @@ const hatCss = (
       // Same options as the avatar's <Image>, so hat and face match in size
       const { srcSet } = await getImage({
         src: hat.image,
-        height: AVATAR_HEIGHT_PX,
+        height: AVATAR_CANVAS_HEIGHT_PX,
         densities: AVATAR_DENSITIES,
       });
       const sources = srcSet.values.map(

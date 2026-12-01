@@ -1,10 +1,11 @@
 import type { ImageMetadata } from 'astro';
-import { SITE_TIMEZONE } from '@/consts';
+import Profile from '@/assets/images/avatar-base.png';
+import { AVATAR_CANVAS, SITE_TIMEZONE } from '@/consts';
 
 // Hats that drop onto the avatar on hover. Each one is media/hat--<id>.png
 // (media/ is outside git, see bin/media.sh), drawn on the avatar's canvas
-// (avatar-base.png, 1400×1900) in place over the head, so they line up
-// without any per-hat positioning.
+// (avatar-base.png, AVATAR_CANVAS in consts.ts) in place over the head, so
+// they line up without any per-hat positioning.
 //
 // Adding a hat: drop the file in media/. It's in the year-round pool unless
 // it gets a date range in `seasons` below.
@@ -29,7 +30,8 @@ type Season = Required<Pick<Hat, 'from' | 'to'>>;
 const seasons: Record<string, Season> = {
   trucker: { from: '09-22', to: '12-01' },
   pumpkin: { from: '10-01', to: '10-31' },
-  'tiny-bike-helmet': { from: '03-01', to: '12-01' },
+  'tiny-bike-helmet': { from: '03-01', to: '4-01' },
+  santa: { from: '12-01', to: '12-31' },
 };
 
 const files = import.meta.glob<ImageMetadata>('/media/hat--*.png', {
@@ -43,6 +45,19 @@ export const hats: Hat[] = Object.entries(files)
     return { id, image, ...seasons[id] };
   })
   .sort((a, b) => a.id.localeCompare(b.id));
+
+// Every layer has to be drawn on the same canvas, or a hat lands in the wrong
+// place. After resizing the canvas, update AVATAR_CANVAS and AVATAR_FRAME.
+for (const [name, { width, height }] of [
+  ['avatar-base.png', Profile],
+  ...hats.map((hat) => [`media/hat--${hat.id}.png`, hat.image] as const),
+] as const) {
+  if (width !== AVATAR_CANVAS.width || height !== AVATAR_CANVAS.height) {
+    throw new Error(
+      `hats.ts: ${name} is ${width}×${height}, but AVATAR_CANVAS is ${AVATAR_CANVAS.width}×${AVATAR_CANVAS.height}`,
+    );
+  }
+}
 
 // Catch typos: a season for a hat with no file would silently never appear
 for (const id of Object.keys(seasons)) {

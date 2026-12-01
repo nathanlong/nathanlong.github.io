@@ -1,17 +1,41 @@
 ---
 import { Image } from 'astro:assets';
 import Profile from '@/assets/images/avatar-base.png';
-import { AVATAR_HEIGHT_PX, AVATAR_DENSITIES } from '@/consts';
+import {
+  AVATAR_CANVAS,
+  AVATAR_CANVAS_HEIGHT_PX,
+  AVATAR_DENSITIES,
+  AVATAR_FRAME,
+} from '@/consts';
 
 // The hat's image comes from the data-hat rules Header puts on <html>.
-const avatarRatio = `${Profile.width} / ${Profile.height}`;
+//
+// The box is the frame (the face), so the avatar takes the same space in
+// the header however much room the canvas leaves for hats. The face image
+// and hat are the whole canvas, placed so the frame lines up with the box
+// and the rest spills past it. Percentages of the box: left and width
+// against its width, top and height against its height.
+const pct = (part: number, whole: number) => `${(part / whole) * 100}%`;
+const vars = {
+  '--avatar-ratio': `${AVATAR_FRAME.width} / ${AVATAR_FRAME.height}`,
+  '--avatar-left': pct(-AVATAR_FRAME.x, AVATAR_FRAME.width),
+  '--avatar-top': pct(-AVATAR_FRAME.y, AVATAR_FRAME.height),
+  '--avatar-width': pct(AVATAR_CANVAS.width, AVATAR_FRAME.width),
+  '--avatar-height': pct(AVATAR_CANVAS.height, AVATAR_FRAME.height),
+  // The hat waits 60% of the frame's height above (its own height is the
+  // canvas, so the share is smaller than 60%)
+  '--hat-drop': pct(-0.6 * AVATAR_FRAME.height, AVATAR_CANVAS.height),
+};
+const style = Object.entries(vars)
+  .map(([name, value]) => `${name}: ${value}`)
+  .join('; ');
 ---
 
-<span class="site-avatar" style={`--avatar-ratio: ${avatarRatio}`}>
+<span class="site-avatar" style={style}>
   <Image
     src={Profile}
     class="site-avatar-image"
-    height={AVATAR_HEIGHT_PX}
+    height={AVATAR_CANVAS_HEIGHT_PX}
     densities={AVATAR_DENSITIES}
     loading="eager"
     alt=""
@@ -29,10 +53,19 @@ const avatarRatio = `${Profile.width} / ${Profile.height}`;
     aspect-ratio: var(--avatar-ratio);
   }
 
+  .site-avatar-image,
+  .site-avatar-hat {
+    position: absolute;
+    left: var(--avatar-left);
+    top: var(--avatar-top);
+    width: var(--avatar-width);
+    height: var(--avatar-height);
+    pointer-events: none;
+  }
+
   .site-avatar-image {
     display: block;
-    width: 100%;
-    height: 100%;
+    max-width: none;
     border-radius: 0;
   }
 
@@ -40,15 +73,12 @@ const avatarRatio = `${Profile.width} / ${Profile.height}`;
      size. It waits above, hidden, and drops on with a little bounce when the
      link around the avatar is hovered or focused. */
   .site-avatar-hat {
-    position: absolute;
-    inset: 0;
     background: no-repeat center / contain;
     opacity: 0;
-    translate: 0 -60%;
+    translate: 0 var(--hat-drop);
     transition:
       translate 0.2s ease-in,
       opacity 0.15s ease-in;
-    pointer-events: none;
   }
 
   :global(a:is(:hover, :focus-visible)) .site-avatar-hat {

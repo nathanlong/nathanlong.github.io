@@ -5,8 +5,11 @@ import '@/styles/global.css';
 import '@/styles/dayparts.css';
 import { SITE_CARD, SITE_TITLE } from '@/consts';
 import SiteState from '@components/SiteState.astro';
-// Same hashed file global.css points at, so the preload is reused, not refetched
+// Same hashed files global.css points at, so the preloads are reused, not
+// refetched. Body text and headings (font-weight: 900) are on every page;
+// other faces load on demand, covered by the metric-matched fallback.
 import bodyFont from '@/assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2?url';
+import headingFont from '@/assets/fonts/AtkinsonHyperlegibleNext-ExtraBold.woff2?url';
 
 interface Props {
   /** Page name, shown as "Title - Site". Omit on the homepage. */
@@ -33,6 +36,7 @@ const socialImageAlt = socialImage
 <meta name="color-scheme" content="light dark" />
 <SiteState />
 <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
 <link rel="icon" href="/favicon.ico" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />

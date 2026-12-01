@@ -36,7 +36,7 @@ const { title, href, note, linkLabel = 'View All' } = Astro.props;
   .section-title {
     display: flex;
     align-items: baseline;
-    gap: 0.5ch;
+    gap: 0.33em;
     flex-shrink: 0;
   }
 
@@ -60,12 +60,8 @@ const { title, href, note, linkLabel = 'View All' } = Astro.props;
   .spacer {
     width: 100%;
     border-bottom: 3px dotted var(--surface-sunken);
-    opacity: 50%;
-    mix-blend-mode: screen;
-  }
-
-  :global([data-scheme='light']) .spacer {
-    mix-blend-mode: multiply;
-    opacity: 60%;
+    /* Shared with hr and .prose h2 (global.css) */
+    opacity: var(--rule-opacity);
+    mix-blend-mode: var(--rule-blend);
   }
 </style>

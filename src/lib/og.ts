@@ -12,6 +12,7 @@ import Color from 'colorjs.io';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
 import sharp from 'sharp';
+import { AVATAR_CANVAS, AVATAR_FRAME } from '../consts';
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -150,14 +151,49 @@ async function wash(palette: Palette) {
   return sharp(gradient).png().toBuffer();
 }
 
-/** The avatar, optionally in a hat (hats are drawn on the avatar's canvas) */
-async function avatar(hatPath?: string, height = 300) {
+/**
+ * The avatar, optionally in a hat (hats are drawn on the avatar's canvas).
+ * Sized so the frame (the face, AVATAR_FRAME in consts.ts) is `frameHeight`
+ * tall; the whole canvas comes along, so hats aren't cropped.
+ */
+async function avatar(hatPath?: string, frameHeight = 300) {
   // Two passes: sharp resizes before it composites
   const layered = await sharp(asset('src/assets/images/avatar-base.png'))
     .composite(hatPath ? [{ input: hatPath }] : [])
     .png()
     .toBuffer();
+  const height = Math.round(
+    (AVATAR_CANVAS.height * frameHeight) / AVATAR_FRAME.height,
+  );
   return sharp(layered).resize({ height }).png().toBuffer();
+}
+
+/**
+ * Places the avatar by its frame: `frameHeight` and the right/top/bottom
+ * offsets are for the face's box, as if the canvas had no room for hats.
+ * The rest of the canvas spills past it (and off the card, where it's
+ * clipped), so the face stays put when the canvas grows.
+ */
+function avatarImg(
+  src: string,
+  frameHeight: number,
+  place: { right: number; top?: number; bottom?: number },
+): Node {
+  const scale = frameHeight / AVATAR_FRAME.height;
+  const bleed = {
+    right: AVATAR_CANVAS.width - AVATAR_FRAME.x - AVATAR_FRAME.width,
+    top: AVATAR_FRAME.y,
+    bottom: AVATAR_CANVAS.height - AVATAR_FRAME.y - AVATAR_FRAME.height,
+  };
+  return img(src, {
+    position: 'absolute',
+    height: AVATAR_CANVAS.height * scale,
+    right: place.right - bleed.right * scale,
+    ...(place.top !== undefined && { top: place.top - bleed.top * scale }),
+    ...(place.bottom !== undefined && {
+      bottom: place.bottom - bleed.bottom * scale,
+    }),
+  });
 }
 
 /** Images narrower than this (emoji, sprites) are too small for a card */
@@ -188,6 +224,7 @@ const CACHE_DIR = asset('node_modules/.cache/og-cards');
 function cacheKey(options: CardOptions) {
   const files = [
     'src/lib/og.ts',
+    'src/consts.ts',
     'src/styles/dayparts.css',
     'src/assets/images/avatar-base.png',
     'src/assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf',
@@ -439,12 +476,7 @@ function typeCard(
         'nathan-long.com',
       ),
     ),
-    img(avatarSrc, {
-      position: 'absolute',
-      right: 56,
-      bottom: -60,
-      height: 280,
-    }),
+    avatarImg(avatarSrc, 280, { right: 56, bottom: -60 }),
   );
 }
 
@@ -501,11 +533,6 @@ function profileCard(
       ),
     ),
     // Oversized avatar, its shoulders cropped by the bottom edge
-    img(avatarSrc, {
-      position: 'absolute',
-      right: -20,
-      top: 36,
-      height: PROFILE_AVATAR_HEIGHT,
-    }),
+    avatarImg(avatarSrc, PROFILE_AVATAR_HEIGHT, { right: -20, top: 36 }),
   );
 }
