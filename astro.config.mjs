@@ -13,6 +13,7 @@ import { codeTheme } from './src/data/code-theme.mjs';
 const codeBlockToggle = {
   name: 'code-block-toggle',
   root(root) {
+    /** @type {import('hast').Element} */
     const button = {
       type: 'element',
       tagName: 'button',
@@ -24,7 +25,11 @@ const codeBlockToggle = {
         type: 'element',
         tagName: 'div',
         properties: { class: 'code-block' },
-        children: [button, ...root.children],
+        // A highlighted block's root only holds the <pre>, never a doctype
+        children: [
+          button,
+          .../** @type {import('hast').ElementContent[]} */ (root.children),
+        ],
       },
     ];
   },

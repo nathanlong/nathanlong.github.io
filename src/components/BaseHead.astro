@@ -5,6 +5,7 @@ import '@/styles/global.css';
 import '@/styles/dayparts.css';
 import { SITE_CARD, SITE_TITLE } from '@/consts';
 import SiteState from '@components/SiteState.astro';
+import { NEWSLETTER } from '@/data/newsletter';
 // Same hashed files global.css points at, so the preloads are reused, not
 // refetched. Body text and headings (font-weight: 900) are on every page;
 // other faces load on demand, covered by the metric-matched fallback.
@@ -46,6 +47,12 @@ const socialImageAlt = socialImage
   type="application/rss+xml"
   title={SITE_TITLE}
   href={new URL('rss.xml', Astro.site)}
+/>
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={NEWSLETTER.name}
+  href={new URL(NEWSLETTER.rss, Astro.site)}
 />
 <meta name="generator" content={Astro.generator} />
 

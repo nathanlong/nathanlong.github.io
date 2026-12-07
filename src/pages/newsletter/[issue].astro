@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BlogPost from '@/layouts/BlogPost.astro';
+import PostNav, { type PostNavLink } from '@/components/PostNav.astro';
 import {
   NEWSLETTER,
   getIssues,
@@ -27,6 +28,12 @@ interface Props {
 const { entry, newer, older } = Astro.props;
 const { Content } = await render(entry);
 const { issue, pubDate, description } = entry.data;
+
+const toLink = (other: Issue): PostNavLink => ({
+  href: issueHref(other),
+  title: other.data.title,
+  number: other.data.issue,
+});
 ---
 
 <BlogPost
@@ -36,128 +43,10 @@ const { issue, pubDate, description } = entry.data;
   description={description ?? `Issue #${issue} of ${NEWSLETTER.name}`}
 >
   <Content />
-  <nav class="issue-nav popout" aria-label="More issues">
-    {[
-      { issue: older, rel: 'prev', label: 'Previous issue' },
-      { issue: newer, rel: 'next', label: 'Next issue' },
-    ].map(
-      ({ issue: other, rel, label }) =>
-        other && (
-          <a
-            class:list={['issue-card', 'grain', `issue-card--${rel}`]}
-            href={issueHref(other)}
-            rel={rel}
-          >
-            <span class="issue-card__kicker">{label}</span>
-            <span class="issue-card__number">#{other.data.issue}</span>
-            <span class="issue-card__title">{other.data.title}</span>
-          </a>
-        ),
-    )}
-  </nav>
+  <PostNav
+    label="More issues"
+    noun="issue"
+    prev={older && toLink(older)}
+    next={newer && toLink(newer)}
+  />
 </BlogPost>
-
-<style>
-  /* Older on the left, newer on the right, each holding its side when the
-     other is missing; stacked on narrow screens */
-  .issue-nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-block-start: 3rem;
-  }
-
-  .issue-card--next {
-    grid-column: 2;
-    text-align: end;
-  }
-
-  @media (max-width: 36rem) {
-    .issue-nav {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .issue-card--next {
-      grid-column: 1;
-    }
-  }
-
-  /* Same shell as the subscribe card */
-  .issue-card {
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 1.25rem 1.5rem 1.75rem;
-    border: 1px solid var(--text-muted);
-    border-radius: 1rem;
-    background-color: var(--surface-sunken);
-    color: var(--text-strong);
-    text-decoration: none;
-  }
-
-  .issue-card__kicker {
-    font-family: var(--font-mono);
-    font-size: 0.7em;
-    color: var(--text-muted);
-  }
-
-  .issue-card--prev .issue-card__kicker::before {
-    content: '\2190\00a0';
-  }
-
-  .issue-card--next .issue-card__kicker::after {
-    content: '\00a0\2192';
-  }
-
-  /* The big faded number from the social cards, tucked in the far corner */
-  .issue-card__number {
-    position: absolute;
-    bottom: -0.4em;
-    font-size: 4.5em;
-    font-weight: 900;
-    line-height: 1;
-    color: var(--text-muted);
-    opacity: 0.18;
-    pointer-events: none;
-  }
-
-  .issue-card--prev .issue-card__number {
-    right: 0.1em;
-  }
-
-  .issue-card--next .issue-card__number {
-    left: 0.1em;
-  }
-
-  .issue-card__title {
-    position: relative;
-    font-weight: 700;
-    line-height: 1.25;
-    text-wrap: pretty;
-    transition: color 150ms ease;
-  }
-
-  .issue-card:hover .issue-card__title,
-  .issue-card:focus-visible .issue-card__title {
-    color: var(--accent);
-  }
-
-  .issue-card:focus-visible {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: 4px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .issue-card__title {
-      transition: none;
-    }
-  }
-
-  @media (forced-colors: active) {
-    .issue-card {
-      border-color: CanvasText;
-    }
-  }
-</style>

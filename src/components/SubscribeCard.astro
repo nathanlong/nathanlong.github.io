@@ -8,10 +8,11 @@ import { NEWSLETTER } from '@/data/newsletter';
 
 interface Props {
   compact?: boolean;
+  hideRss?: boolean;
   class?: string;
 }
 
-const { compact = false, class: className } = Astro.props;
+const { compact = false, hideRss = false, class: className } = Astro.props;
 // Unique per variant, so the label still points at the right field if both
 // ever share a page
 const inputId = compact ? 'subscribe-email-compact' : 'subscribe-email';
@@ -65,9 +66,11 @@ const artSize = compact ? 64 : 112;
       <input type="hidden" name="embed" value="1" />
       <Button type="submit">Subscribe</Button>
     </div>
-    <p class="subscribe__fine-print">
-      Prefer a feed reader? <a href={NEWSLETTER.rss}>Subscribe by RSS</a>.
-    </p>
+    {hideRss === false && (
+      <p class="subscribe__fine-print">
+        Prefer a feed reader? <a href={NEWSLETTER.rss}>Subscribe by RSS</a>.
+      </p>
+    )}
   </div>
 </form>
 

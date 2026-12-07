@@ -1,20 +1,42 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '@/layouts/BlogPost.astro';
+import PostNav, { type PostNavLink } from '@/components/PostNav.astro';
+
+type Post = CollectionEntry<'blog'>;
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({
+  // Newest first, so the previous entry is the newer post
+  const posts = (await getCollection('blog')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  );
+  return posts.map((post, i) => ({
     params: { slug: post.id },
-    props: post,
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
   }));
 }
-type Props = CollectionEntry<'blog'>;
 
-const post = Astro.props;
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
+
+const toLink = (other: Post): PostNavLink => ({
+  href: `/blog/${other.id}/`,
+  title: other.data.title,
+});
 ---
 
 <BlogPost {...post.data}>
   <Content />
+  <PostNav
+    label="More posts"
+    noun="post"
+    prev={older && toLink(older)}
+    next={newer && toLink(newer)}
+  />
 </BlogPost>

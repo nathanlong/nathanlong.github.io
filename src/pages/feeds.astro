@@ -1,0 +1,124 @@
+---
+import BaseHead from '@components/BaseHead.astro';
+import Footer from '@components/Footer.astro';
+import Header from '@components/Header.astro';
+import RssIcon from '@components/icons/rss.svg';
+import NewsletterRssIcon from '@components/icons/stacked-email.svg';
+import SubscribeCard from '@/components/SubscribeCard.astro';
+import { SITE_TITLE } from '@/consts';
+import { NEWSLETTER } from '@/data/newsletter';
+
+const feeds = [
+  {
+    name: 'Blog',
+    icon: RssIcon,
+    path: '/rss.xml',
+    about: 'Longer posts, demos, talks, etc.',
+  },
+  {
+    name: NEWSLETTER.name,
+    icon: NewsletterRssIcon,
+    path: NEWSLETTER.rss,
+    about:
+      'Thoughts, links, and occasional insights about working in the web industry.',
+  },
+].map((feed) => ({ ...feed, url: new URL(feed.path, Astro.site).href }));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title="RSS Feeds"
+      description={`Follow ${SITE_TITLE} in your feed reader.`}
+    />
+  </head>
+  <body>
+    <Header />
+    <main class="grid-layout flow flow-2">
+      <section class="flow">
+        <h1>RSS Feeds</h1>
+        <p>
+          The king of syndication formats (fight me). If you're new to feeds,{' '}
+          <a href="https://aboutfeeds.com/">check out this guide.</a> I publish
+          two feeds, one for my blog (longer posts, demos), and one for my
+          newsletter (quick thoughts, links).
+        </p>
+      </section>
+
+      <ul class="feeds flow" role="list">
+        {feeds.map(({ name, icon: Icon, path, url, about }) => (
+          <li class="feed grain">
+            <Icon class="feed__icon" aria-hidden="true" />
+            <div class="feed__body flow flow-1/2">
+              <h2 class="feed__name">
+                <a href={path}>{name}</a>
+              </h2>
+              <p>{about}</p>
+              <p class="feed__url">
+                <code>{url}</code>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <hr />
+      <p>If you'd prefer to get my newsletter by email, you can sign up below.</p>
+      <SubscribeCard hideRss={true} />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .feeds {
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Same shell as the subscribe card */
+  .feed {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    padding: 1.25rem 1.5rem 1.5rem;
+    border: 1px solid var(--text-muted);
+    border-radius: 1rem;
+    background-color: var(--surface-sunken);
+  }
+
+  .feed__icon {
+    flex: none;
+    width: 2.5rem;
+    color: var(--accent);
+  }
+
+  .feed__body {
+    position: relative;
+    min-width: 0;
+  }
+
+  .feed__name {
+    font-size: 1.2em;
+    padding-block-start: 0.25em;
+  }
+
+  .feed__url {
+    font-size: 0.8em;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .feed__url code {
+    border-radius: 0;
+    padding: 0;
+  }
+
+  @media (forced-colors: active) {
+    .feed {
+      border-color: CanvasText;
+    }
+  }
+</style>

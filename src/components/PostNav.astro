@@ -1,0 +1,147 @@
+---
+// Previous/next cards at the foot of a blog post or newsletter issue
+export interface PostNavLink {
+  href: string;
+  title: string;
+  /** Shown big and faded in the card's far corner (newsletter issues) */
+  number?: number;
+}
+
+interface Props {
+  /** Accessible name for the nav, e.g. "More posts" */
+  label: string;
+  /** Noun for the kickers: "Previous post", "Next post" */
+  noun: string;
+  prev?: PostNavLink;
+  next?: PostNavLink;
+}
+
+const { label, noun, prev, next } = Astro.props;
+---
+
+<nav class="post-nav popout" aria-label={label}>
+  {[
+    { link: prev, rel: 'prev', kicker: `Previous ${noun}` },
+    { link: next, rel: 'next', kicker: `Next ${noun}` },
+  ].map(
+    ({ link, rel, kicker }) =>
+      link && (
+        <a
+          class:list={['post-card', 'grain', `post-card--${rel}`]}
+          href={link.href}
+          rel={rel}
+        >
+          <span class="post-card__kicker">{kicker}</span>
+          {link.number !== undefined && (
+            <span class="post-card__number">#{link.number}</span>
+          )}
+          <span class="post-card__title">{link.title}</span>
+        </a>
+      ),
+  )}
+</nav>
+
+<style>
+  /* Older on the left, newer on the right, each holding its side when the
+     other is missing; stacked on narrow screens */
+  .post-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-block-start: 3rem;
+  }
+
+  .post-card--next {
+    grid-column: 2;
+    text-align: end;
+  }
+
+  @media (max-width: 36rem) {
+    .post-nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .post-card--next {
+      grid-column: 1;
+    }
+  }
+
+  /* Same shell as the subscribe card */
+  .post-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1.5rem 1.75rem;
+    border: 1px solid var(--text-muted);
+    border-radius: 1rem;
+    background-color: var(--surface-sunken);
+    color: var(--text-strong);
+    text-decoration: none;
+  }
+
+  .post-card__kicker {
+    font-family: var(--font-mono);
+    font-size: 0.7em;
+    color: var(--text-muted);
+  }
+
+  .post-card--prev .post-card__kicker::before {
+    content: '\2190\00a0';
+  }
+
+  .post-card--next .post-card__kicker::after {
+    content: '\00a0\2192';
+  }
+
+  /* The big faded number from the social cards, tucked in the far corner */
+  .post-card__number {
+    position: absolute;
+    bottom: -0.4em;
+    font-size: 4.5em;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--text-muted);
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  .post-card--prev .post-card__number {
+    right: 0.1em;
+  }
+
+  .post-card--next .post-card__number {
+    left: 0.1em;
+  }
+
+  .post-card__title {
+    position: relative;
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: pretty;
+    transition: color 150ms ease;
+  }
+
+  .post-card:hover .post-card__title,
+  .post-card:focus-visible .post-card__title {
+    color: var(--accent);
+  }
+
+  .post-card:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-card__title {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .post-card {
+      border-color: CanvasText;
+    }
+  }
+</style>
