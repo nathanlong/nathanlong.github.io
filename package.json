@@ -14,6 +14,7 @@
     "format:check": "prettier --check .",
     "astro": "astro",
     "new": "./bin/new.sh",
+    "newsletter": "./bin/new-issue.sh",
     "deploy": "./bin/deploy.sh",
     "media:backup": "./bin/media.sh backup",
     "media:restore": "./bin/media.sh restore"

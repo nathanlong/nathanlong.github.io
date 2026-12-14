@@ -41,3 +41,18 @@ is_confirmed() {
   fi
   return 1
 }
+
+# Frontmatter value as a double-quoted YAML string, so ':' or '#' in a title
+# can't break the file
+yaml_string() {
+  local value=${1//\\/\\\\}
+  printf '"%s"' "${value//\"/\\\"}"
+}
+
+# Open a file in $VISUAL or $EDITOR, if set and we're at a terminal.
+# ${=editor} splits the command, so EDITOR="code -w" works.
+open_in_editor() {
+  local editor=${VISUAL:-${EDITOR:-}}
+  [[ -n $editor && -t 1 ]] || return 0
+  ${=editor} "$1"
+}

@@ -4,13 +4,6 @@ set -eu
 cd "${0:A:h}/.."
 source ./bin/utils.sh
 
-# Frontmatter value as a double-quoted YAML string, so ':' or '#' in a title
-# can't break the file
-yaml_string() {
-  local value=${1//\\/\\\\}
-  printf '"%s"' "${value//\"/\\\"}"
-}
-
 last_issue=$(grep -h '^issue:' src/content/newsletter/*.md* | awk '{print $2}' | sort -n | tail -1)
 issue=$((last_issue + 1))
 
@@ -23,7 +16,9 @@ read -r description
 slug=$(print -r -- "$title" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-|-$//g')
 # A title with no ASCII letters or digits (emoji, say) leaves nothing
 [[ -n $slug ]] || slug=issue
-new_path="src/content/newsletter/${issue}-${slug}.md"
+new_path="src/content/newsletter/${issue}-${slug}.mdx"
+
+doodle="newsletter-${issue}--01.jpg"
 
 # ISO timestamp with offset, so the date doesn't shift by timezone
 new_date="$(date '+%Y-%m-%dT%H:%M:%S%z')"
@@ -36,9 +31,17 @@ new_date="$(date '+%Y-%m-%dT%H:%M:%S%z')"
   [[ -n $description ]] && echo "description: $(yaml_string "$description")"
   echo '---'
   echo
+  echo "import Figure from '@components/content/Figure.astro';"
+  echo
   echo 'Hey friends,'
+  echo
+  echo
+  echo
+  echo '{/* Weekly doodle: save it as media/'"${doodle}"' (build fails until it exists) */}'
+  echo "<Figure image=\"@media/${doodle}\" alt=\"\" width={300} />"
   echo
 } > "$new_path"
 
 e_success "New issue created: ${new_path}"
-e_warning "Add images with <Figure> by renaming it to .mdx (see src/components/content/Figure.astro)"
+e_warning "Save this week's doodle as media/${doodle} and fill in its alt text"
+open_in_editor "$new_path"

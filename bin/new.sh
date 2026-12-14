@@ -4,13 +4,6 @@ set -eu
 cd "${0:A:h}/.."
 source ./bin/utils.sh
 
-# Frontmatter value as a double-quoted YAML string, so ':' or '#' in a title
-# can't break the file
-yaml_string() {
-  local value=${1//\\/\\\\}
-  printf '"%s"' "${value//\"/\\\"}"
-}
-
 e_header "Creating new entry..."
 e_question "What's the slug? (lowercase, dash-separated)"
 read -r slug
@@ -46,3 +39,4 @@ tags: [${tags}]
 EOF
 
 e_success "New entry created: ${new_path}"
+open_in_editor "$new_path"
